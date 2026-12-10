@@ -56,7 +56,7 @@ In this prototype, I spent a lot of time working on the first feature: crawling 
 But I also have some unfinished parts: CDC webhook APIs, spike load testing, handling failures of CDMS, and checking the health of all integration services. The reasons why I stopped at this point are:
 
 - My knowledge about these things is a little limited, so I want to show my real capacity. I don't want to fake it or use AI-generated code.
-- I don't have time on the weekend because I have another plan to do.
+- I don't have time on the weekend because I have another plan to do. So i'm regret that it must be stopped at this point.
 
 ---
 
