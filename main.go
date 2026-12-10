@@ -2,15 +2,17 @@ package main
 
 import (
 	"kSynerX-Change-Data-Management-Service/app"
-	database "kSynerX-Change-Data-Management-Service/database/sql"
 	cronjob "kSynerX-Change-Data-Management-Service/integrations/cronjob"
+	webhook "kSynerX-Change-Data-Management-Service/integrations/webhook"
+	"net/http"
 )
 
 func main() {
 	var a app.App
 	a.CreateConnection()
-	database.Configuration()
+	http.HandleFunc("/webhooks", webhook.WebhookHandler)
 	cronjob.Cronjob()
+
 	a.Routes()
 	a.Run()
 }

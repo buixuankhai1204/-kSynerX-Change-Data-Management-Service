@@ -21,6 +21,7 @@ func Configuration() *gorm.DB {
 	}
 
 	db.AutoMigrate(&model.Product{})
+	db.AutoMigrate(&model.WebhookEvent{})
 
 	return db
 }
