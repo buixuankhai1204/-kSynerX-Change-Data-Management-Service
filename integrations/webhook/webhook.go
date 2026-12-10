@@ -5,7 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
+	database "kSynerX-Change-Data-Management-Service/database/sql"
+	"kSynerX-Change-Data-Management-Service/model"
+	repository "kSynerX-Change-Data-Management-Service/repository/webhook_event"
 	"log"
 	"net/http"
 	"os"
@@ -21,9 +25,6 @@ type WebhookEvent struct {
 	ErrorMessage  *string `json:"errorMessage,omitempty"`
 }
 
-func (e WebhookEvent) IsFailure() bool {
-	return e.ErrorCode != nil && *e.ErrorCode != ""
-}
 
 func ComputeHash(body []byte, clientSecret string) string {
 	mac := hmac.New(sha256.New, []byte(clientSecret))
@@ -55,13 +56,13 @@ func WebhookHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var event WebhookEvent
+	var event model.WebhookEvent
 	if err := json.Unmarshal(payload, &event); err != nil {
 		http.Error(w, "Invalid JSON payload", http.StatusBadRequest)
 		return
 	}
 
-	if event.IsFailure() {
+	if event.ErrorCode != nil {
 		errMsg := ""
 		if event.ErrorMessage != nil {
 			errMsg = *event.ErrorMessage
@@ -77,12 +78,21 @@ func WebhookHandler(w http.ResponseWriter, r *http.Request) {
 		)
 	} else {
 		log.Printf("Hire new events successully!")
-		
+		db := database.Configuration()
+		repository := repository.NewWebhookEventRepository(db.Statement.DB)
+		webHookEvents, err := repository.CreateWebhookEvent(event)
+
+		if err != nil {
+			log.Println("Something wrong, please check your APIs")
+		}
+
+		fmt.Println("sync {} sucessfully", webHookEvents)
+
 	}
 
 	w.WriteHeader(http.StatusOK)
 }
 
 func main() {
-	
+
 }
