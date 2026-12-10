@@ -3,7 +3,7 @@
 The assignment is about a change data management service.
 
 **Design system:**  
-Link: https://excalidraw.com/#json=fqpPiRgMgHmADqu-IUf2X,AJvlfl73jtL1x1cbzA7MxA
+Link: https://excalidraw.com/#room=009f0590e36ea4e01684,9iD3MfV52FPWM0SefCBP_A
 
 ## 1. How to run the architecture:
 
