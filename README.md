@@ -1,15 +1,14 @@
 # -kSynerX-Change-Data-Management-Service
 
-An assignment about a Change Data Management Service (CDMS).
+The assignment is about a change data management service.
 
-## 1. System Design & Setup
+**Design system:**  
+Link: https://excalidraw.com/#json=fqpPiRgMgHmADqu-IUf2X,AJvlfl73jtL1x1cbzA7MxA
 
-**System Design:**  
-[Excalidraw Architecture Diagram](https://excalidraw.com/#json=g3jKtdgjbsLEbvRoCubar,iHiMSWv2QJtihnpRz9AxyQ)
-
-### How to Run the Architecture
+## 1. How to run the architecture:
 
 1. **Clone the repository and enter the directory:**
+
    ```bash
    git clone https://github.com
    cd -kSynerX-Change-Data-Management-Service
@@ -19,6 +18,7 @@ An assignment about a Change Data Management Service (CDMS).
    Inspect `docker-compose.yml` to see if any `.env` file or environment variables (such as database credentials, API keys, or webhook secrets) need to be configured before starting.
 
 3. **Build and start the containers:**
+
    ```bash
    docker compose up --build -d
    ```
@@ -31,55 +31,54 @@ An assignment about a Change Data Management Service (CDMS).
 
 ---
 
-## 2. Functional Requirements
+## 2. Functionality requirements:
 
-* **Language:** All backend code must be written in Golang.
-* **Infrastructure:** CDMS should run on a single machine.
-* **Exactly-Once Update:** CDMS only stores new data into the database. No old data or duplicated data is allowed.
-* **Deployment:** Deployed within a containerized environment.
+- All the backend code must be written in GoLang.
+- CDMS should be run on a single machine.
+- **Exactly once update:** CDMS only stores new data into the database. No old data or duplicated data is allowed.
+- Deployment in a containerized environment.
 
 ---
 
 ## 3. Project Outcomes
 
-* Based on the requirements and my current knowledge, I decided to work on the main features first: CRUD services to retrieve all changed data, multi-file upload to sync data, and a CDC webhook API with the Vietful upstream service.
-* To be honest, my main strength is Rust, which belongs to a different domain. So I tried to do my best with the core features first, while other edge cases—such as ensuring data stability across integrated services—remain unfinished.
-* This was a fun journey, and I really enjoyed building this prototype. In previous months, I used Golang in my pet projects with the help of AI agents to handle the workload. Therefore, this was a great opportunity for me to gain hands-on experience and work through the friction of writing Go myself. Thank you so much for this!
-* **Key lessons learned during this journey:**
-  * Thinking through system design from scratch by hand.
-  * Working with the Gin framework and interacting with the GORM library, including how to structure code, define interfaces, data types, data structures, and manage package imports.
-  * Learning new techniques: how webhooks work, how to use the Faker library, considerations around spike load testing, and thinking deeply about business requirements for data capture.
-  * Pushing myself to put more effort into building a working prototype, which was very beneficial for me.
+- According to the requirements and depending on my knowledge, I decided to work on the main features first (CRUD services to retrieve all changed data, uploading multiple files to sync data, and a CDC webhook API with the Vietful upstream service).
+- To be honest, my strength is the Rust language and working on the another domains. So I tried to do my best first, and another case about stable data with integration services is still unfinished.
+- This is a fun journey. I really enjoyed working on this prototype. In the previous months, I used Golang in my pet project and used an AI agent to do my workloads. So this is a good chance for me to get more friction with Go. Thank you so much for it.
+- In this journey, these are some new lessons for me:
+  - Thinking about my design by hand again.
+  - How to work with the Gin Framework, interact with the GORM library, how to structure code, and how to define interfaces, data types, data structures... And how to import packages ^^.
+  - Learning new techniques: how webhooks work, how to use the faker lib, thinking about spike load testing, handle failures of these services, and the last one is business requirements about data capture that I need to think about.
+  - Forcing me to put more effort into my working prototype. It is good for me.
 
-### What Was Completed vs. Unfinished
+In this prototype, I spent a lot of time working on the first feature: crawling new products from Vietful upstream services using a cronjob. I assumed that new products are created very rarely, so I decided to run this cronjob every day, using the unique `productID` from the upstream service to make sure that there are no duplicated products, and crawling the latest data according to `pageSize` and `pageLimit`.
 
-In this prototype, I spent a lot of time working on the first main feature: crawling new products from the Vietful upstream service using a cron job. Assuming that new products are rarely created, I scheduled this cron job to run once a day. It uses the unique `productID` from the upstream service to prevent duplicate entries and crawls the latest data based on `pageSize` and `pageLimit`.
+But I also have some unfinished parts: CDC webhook APIs, spike load testing, handling failures of CDMS, and checking the health of all integration services. The reasons why I stopped at this point are:
 
-However, some parts remain unfinished: CDC webhook APIs, spike load testing, failure handling for CDMS, and health checks for all integrated services. The reasons I stopped at this point are:
-* My knowledge of these areas is still limited, and I want to show my real capacity rather than faking it or relying on AI-generated code.
-* I do not have free time over the weekend due to other plans.
-
----
-
-## 4. Open-Source Libraries Used
-
-* **Faker:** Used to generate fake data.
-* **Cron v3:** Used to schedule the cron job to run every day.
-* **Crypto:** Used to compute hashes from the `x-key` in the upstream service's webhook API.
+- My knowledge about these things is a little limited, so I want to show my real capacity. I don't want to fake it or use AI-generated code.
+- I don't have time on the weekend because I have another plan to do.
 
 ---
 
-## 5. AI Usage Policy & Transparency
+## 4. Open-source tools and libraries:
 
-### What I Did Not Use AI For:
-* I did not use AI to auto-generate code from my prompts.
-* I did not use AI to implement the main business logic or solve core problems.
-* I did not use AI for code auto-completion anywhere in my prototype.
-
-### What I Used AI For:
-* Quickly looking up how to use the Faker library via Google Chrome's default AI search, how to integrate GORM for update/bulk update operations, and how to compute hashes from the upstream service's `x-key` to verify system partners based on Vietful's documentation.
-* Using the AI tab to quickly resolve basic Golang syntax and package import issues.
+- **Faker** (fake data)
+- **Cron v3** (schedules the cron job to run each day)
+- **Crypto** (computes hashes from the `x-key` of the upstream services' webhook API)
 
 ---
 
-This summarizes my entire journey. Thank you again for this assignment—the requirements and the reasoning behind restricting AI usage were very clear. Have a nice weekend!
+## 5. About using AI for this prototype:
+
+- I didn't use AI for auto-generated code according to my prompts.
+- I didn't use AI to help with the main logic or resolve my problems.
+- I didn't use AI for auto-completion of any code in my prototype.
+
+**But...**
+
+- I used it for quickly finding how to use the faker lib in the default AI search of Google Chrome, how to integrate with the GORM lib for bulk update or update operations, and how to compute hashes from the `x-key` from upstream services to verify system partners depending on Vietful documents.
+- I used the AI tab to quickly resolve Golang issues like imports and syntax.
+
+---
+
+This is the whole journey. Thank you again for this assignment. This assignment had very clear requirements and reasons for not allowing AI. Have a nice weekend!
