@@ -81,3 +81,36 @@ func (m *ProductRepository) DeleteProduct(id uint) error {
 		return nil
 	})
 }
+
+func (m *ProductRepository) BulkCreateProductsIfNotExist(posts []model.PostProduct) ([]model.PostProduct, int64, error) {
+	if len(posts) == 0 {
+		return []model.PostProduct{}, 0, nil
+	}
+
+	products := make([]model.PostProduct, 0, len(posts))
+
+	var insertedCount int64
+
+	err := m.Db.Transaction(func(tx *gorm.DB) error {
+		res := tx.Clauses(
+			clause.OnConflict{
+				Columns:   []clause.Column{{Name: "productID"}},
+				DoNothing: true,
+			},
+			clause.Returning{},
+		).CreateInBatches(&products, 500)
+
+		if res.Error != nil {
+			return res.Error // triggers rollback
+		}
+
+		insertedCount = res.RowsAffected
+		return nil
+	})
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return products, insertedCount, nil
+}
