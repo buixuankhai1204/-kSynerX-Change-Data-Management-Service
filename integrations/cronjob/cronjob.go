@@ -10,7 +10,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/robfig/cron"
+	"github.com/robfig/cron/v3"
 )
 
 func MakeRequest(client *http.Client, url string) ([]model.PostProduct, error) {
@@ -46,13 +46,14 @@ func MakeRequest(client *http.Client, url string) ([]model.PostProduct, error) {
 func Cronjob() {
 	client_request := &http.Client{}
 	c := cron.New()
-	c.AddFunc("*/1 * * * *", func() { log.Fatal("[Job 1]Every minute job\n") })
+	c.AddFunc("0 0 * * *", func() { log.Fatal("[Job 1]Every minute job\n") })
 
 	// Start cron with one scheduled job
 	log.Fatal("Start cron")
 	c.Start()
 	url := "https://vietful.com/api/v1/products?PageIndex=0&PageSize=10"
 	products, err := MakeRequest(client_request, url)
+	
 	db := database.Configuration()
 	repository := repository.NewProductRepository(db.Statement.DB)
 	products, count, err := repository.BulkCreateProductsIfNotExist(products)
