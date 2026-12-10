@@ -69,6 +69,24 @@ func (p PostProduct) ToProduct() Product {
 	}
 }
 
+type SimpleProduct struct {
+	ProductID   int32   `json:"productId"`
+	SKU         *string `json:"sku"`
+	ProductName *string `json:"productName"`
+	Color       *string `json:"color"`
+	IsActive    bool    `json:"isActive"`
+}
+
+func (s SimpleProduct) ToPostProduct() PostProduct {
+	return PostProduct{
+		ProductID:   s.ProductID,
+		SKU:         s.SKU,
+		ProductName: s.ProductName,
+		Color:       s.Color,
+		IsActive:    s.IsActive,
+	}
+}
+
 type ProductUri struct {
 	ID uint `uri:"id" binding:"required,number"`
 }
