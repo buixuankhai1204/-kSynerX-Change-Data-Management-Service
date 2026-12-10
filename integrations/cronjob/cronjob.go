@@ -46,7 +46,7 @@ func MakeRequest(client *http.Client, url string) ([]model.PostProduct, error) {
 func Cronjob() {
 	client_request := &http.Client{}
 	c := cron.New()
-	c.AddFunc("0 0 * * *", func() { log.Fatal("[Job 1]Every minute job\n") })
+	c.AddFunc("@daily", func() { log.Fatal("Every day job\n") })
 
 	// Start cron with one scheduled job
 	log.Fatal("Start cron")

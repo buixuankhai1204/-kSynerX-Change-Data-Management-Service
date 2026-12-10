@@ -10,7 +10,7 @@ import (
 )
 
 func Configuration() *gorm.DB {
-	dsn := "host=localhost user=app dbname=mydb port=5432 sslmode=disable"
+	dsn := "host=db user=postgres password=admin123 dbname=cdms port=5432 sslmode=disable"
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		panic("failed to connect to database")
