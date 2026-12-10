@@ -50,3 +50,25 @@ type PostProduct struct {
 	CreatedAt     time.Time                            `json:"createdAt"`
 	UpdatedAt     time.Time                            `json:"updatedAt"`
 }
+
+func (p PostProduct) ToProduct() Product {
+	return Product{
+		ProductID:     p.ProductID,
+		SKU:           p.SKU,
+		PartnerSKU:    p.PartnerSKU,
+		ProductName:   p.ProductName,
+		AssetType:     p.AssetType,
+		HasSerial:     p.HasSerial,
+		HasExpiration: p.HasExpiration,
+		Color:         p.Color,
+		Size:          p.Size,
+		Description:   p.Description,
+		IsActive:      p.IsActive,
+		Units:         p.Units,
+		Categories:    p.Categories,
+		// Omit CreatedAt and UpdatedAt so GORM automatically sets them on Create.
+		// If you are syncing external timestamps from a 3rd-party API, uncomment below:
+		// CreatedAt: p.CreatedAt,
+		// UpdatedAt: p.UpdatedAt,
+	}
+}

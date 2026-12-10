@@ -1,11 +1,11 @@
 package repository
 
 import (
-	"log"
-
+	"context"
 	"kSynerX-Change-Data-Management-Service/model"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type ProductRepository struct {
@@ -16,96 +16,70 @@ func NewProductRepository(db *gorm.DB) ProductRepositoryInterface {
 	return &ProductRepository{Db: db}
 }
 
-// DeleteProduct implements ProductRepositoryInterface
-func (m *ProductRepository) DeleteProduct(id uint) bool {
-	_, err := m.Db.Exec("DELETE FROM Product WHERE id = $1", id)
-	if err != nil {
-		log.Println(err)
-		return false
-	}
-	return true
-}
+// CreateProduct inserts a new row using PostProduct and returns the created Product.
+func (m *ProductRepository) CreateProduct(ctx context.Context, post model.PostProduct) (model.Product, error) {
+	product := post.ToProduct()
 
-// GetAllProduct implements ProductRepositoryInterface
-func (m *ProductRepository) GetAllProduct() []model.Product {
-	query, err := m.Db.Query("SELECT * FROM Product")
-	if err != nil {
-		log.Println(err)
+	err := m.Db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.Returning{}).Create(&product).Error; err != nil {
+			return err // triggers rollback
+		}
 		return nil
-	}
-	var Products []model.Product
-	if query != nil {
-		for query.Next() {
-			var (
-				id       uint
-				title    string
-				genre    string
-				volumes  uint8
-				chapters uint16
-				author   string
-			)
-			err := query.Scan(&id, &title, &genre, &volumes, &chapters, &author)
-			if err != nil {
-				log.Println(err)
-			}
-			Product := model.Product{Id: id, Title: title, Genre: genre, Volumes: volumes, Chapters: chapters, Author: author}
-			Products = append(Products, Product)
+	})
+
+	return product, err
+}
+
+// GetProductByID fetches a single record.
+func (m *ProductRepository) GetProductByID(ctx context.Context, id uint) (model.Product, error) {
+	var product model.Product
+	err := m.Db.WithContext(ctx).First(&product, id).Error
+	return product, err
+}
+
+// ListProducts fetches all records.
+func (m *ProductRepository) ListProducts(ctx context.Context) ([]model.Product, error) {
+	var products []model.Product
+	err := m.Db.WithContext(ctx).Find(&products).Error
+	return products, err
+}
+
+// UpdateProduct updates an existing row with PostProduct and returns the updated Product.
+func (m *ProductRepository) UpdateProduct(ctx context.Context, id uint, post model.PostProduct) (model.Product, error) {
+	var product model.Product
+
+	err := m.Db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Model(&product).
+			Clauses(clause.Returning{}).
+			Where("id = ?", id).
+			// Use .Select("*") if UpdateProduct is a full PUT replacement (allows 0, "", false).
+			// Remove .Select("*") if UpdateProduct is a partial PATCH (ignores zero values).
+			Select("*").
+			Updates(post)
+
+		if res.Error != nil {
+			return res.Error // triggers rollback
 		}
-	}
-	return Products
-}
-
-// GetOneProduct implements ProductRepositoryInterface
-func (m *ProductRepository) GetOneProduct(id uint) model.Product {
-	query, err := m.Db.Query("SELECT * FROM Product WHERE id = $1", id)
-	if err != nil {
-		log.Println(err)
-		return model.Product{}
-	}
-	var Product model.Product
-	if query != nil {
-		for query.Next() {
-			var (
-				id       uint
-				title    string
-				genre    string
-				volumes  uint8
-				chapters uint16
-				author   string
-			)
-			err := query.Scan(&id, &title, &genre, &volumes, &chapters, &author)
-			if err != nil {
-				log.Println(err)
-			}
-			Product = model.Product{Id: id, Title: title, Genre: genre, Volumes: volumes, Chapters: chapters, Author: author}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
 		}
-	}
-	return Product
+
+		return nil
+	})
+
+	return product, err
 }
 
-// InsertProduct implements ProductRepositoryInterface
-func (m *ProductRepository) InsertProduct(post model.PostProduct) bool {
-	stmt, err := m.Db.Prepare("INSERT INTO Product(title, genre, volumes, chapters, author) VALUES ($1,$2,$3,$4,$5)")
-	if err != nil {
-		log.Println(err)
-		return false
-	}
-	defer stmt.Close()
-
-	_, err2 := stmt.Exec(post.Title, post.Genre, post.Volumes, post.Chapters, post.Author)
-	if err2 != nil {
-		log.Println(err2)
-		return false
-	}
-	return true
-}
-
-// UpdateProduct implements ProductRepositoryInterface
-func (m *ProductRepository) UpdateProduct(id uint, post model.PostProduct) model.Product {
-	_, err := m.Db.Exec("UPDATE Product SET title = $1, genre = $2, volumes = $3, chapters = $4, author = $5 WHERE id = $6", post.Title, post.Genre, post.Volumes, post.Chapters, post.Author, id)
-	if err != nil {
-		log.Println(err)
-		return model.Product{}
-	}
-	return m.GetOneProduct(id)
+// DeleteProduct deletes a row by ID inside a transaction.
+func (m *ProductRepository) DeleteProduct(ctx context.Context, id uint) error {
+	return m.Db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Where("id = ?", id).Delete(&model.Product{})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		return nil
+	})
 }
