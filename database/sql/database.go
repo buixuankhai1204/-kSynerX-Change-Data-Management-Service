@@ -3,7 +3,8 @@ package database
 import (
 	"log"
 
-	"github.com/buixuankhai1204/-kSynerX-Change-Data-Management-Service/model"
+	"kSynerX-Change-Data-Management-Service/model"
+
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )

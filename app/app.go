@@ -1,31 +1,31 @@
 package app
 
 import (
-	"database/sql"
+	"kSynerX-Change-Data-Management-Service/controller"
 
-	"github.com/buixuankhai1204/-kSynerX-Change-Data-Management-Service/controller"
-	"github.com/buixuankhai1204/-kSynerX-Change-Data-Management-Service/db"
+	database "kSynerX-Change-Data-Management-Service/database/sql"
+
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type App struct {
-	DB     *sql.DB
+	DB     *gorm.DB
 	Router *gin.Engine
 }
 
 func (a *App) CreateConnection() {
-	db := db.Connectdb()
+	db := database.Configuration()
 	a.DB = db
 }
 
 func (a *App) Routes() {
 	r := gin.Default()
-	controller := controller.NewMangaController(a.DB)
-	r.POST("/manga", controller.InsertManga)
-	r.GET("/manga", controller.GetAllManga)
-	r.GET("/manga/:id", controller.GetOneManga)
-	r.PUT("/manga/:id", controller.UpdateManga)
-	r.DELETE("/manga/:id", controller.DeleteManga)
+	controller := controller.NewProductController(a.DB)
+	r.POST("/Product", controller.InsertProduct)
+	r.GET("/Product", controller.GetAllProduct)
+	r.GET("/Product/:id", controller.GetOneProduct)
+	r.PUT("/Product/:id", controller.UpdateProduct)
 	a.Router = r
 }
 

@@ -1,4 +1,4 @@
-module github.com/buixuankhai1204/-kSynerX-Change-Data-Management-Service
+module kSynerX-Change-Data-Management-Service
 
 go 1.25.0
 

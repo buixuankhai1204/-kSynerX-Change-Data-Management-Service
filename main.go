@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/buixuankhai1204/-kSynerX-Change-Data-Management-Service/app"
-	"github.com/buixuankhai1204/-kSynerX-Change-Data-Management-Service/database"
+	"kSynerX-Change-Data-Management-Service/app"
+	database "kSynerX-Change-Data-Management-Service/database/sql"
 )
 
 func main() {
