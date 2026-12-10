@@ -3,6 +3,8 @@ package controller
 import (
 	"kSynerX-Change-Data-Management-Service/model"
 	repository "kSynerX-Change-Data-Management-Service/repository/product"
+	parser "kSynerX-Change-Data-Management-Service/ultil"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -96,4 +98,46 @@ func (m *ProductController) DeleteProduct(c *gin.Context) {
 		c.JSON(500, gin.H{"status": "failed", "data": nil, "msg": "Delete Product failed"})
 		return
 	}
+}
+
+func (m *ProductController) MultiFilesUpload(c *gin.Context) {
+	DB := m.Db
+
+	form, err := c.MultipartForm()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var results []model.PostProduct
+
+	for _, fileHeader := range form.File["files"] {
+		f, err := fileHeader.Open()
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		defer f.Close()
+
+		items, err := parser.ParseSimpleCSV(f)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"file": fileHeader.Filename, "error": err.Error()})
+			return
+		}
+		for _, item := range items {
+			results = append(results, item.ToPostProduct())
+		}
+
+		repository := repository.NewProductRepository(DB)
+		multiFileUpload, _, _ := repository.BulkCreateProductsIfNotExist(results)
+
+		if multiFileUpload != nil {
+			c.JSON(200, gin.H{"status": "success", "data": multiFileUpload, "msg": "Multi files upload successfully"})
+			return
+		} else {
+			c.JSON(500, gin.H{"status": "failed", "data": nil, "msg": "Multi files upload failed"})
+			return
+		}
+	}
+
 }

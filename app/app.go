@@ -25,6 +25,7 @@ func (a *App) Routes() {
 	r.POST("/Product", controller.InsertProduct)
 	r.GET("/Product/:id", controller.GetProductById)
 	r.PUT("/Product/:id", controller.UpdateProduct)
+	r.POST("/Product/multi-upload", controller.MultiFilesUpload)
 	a.Router = r
 }
 

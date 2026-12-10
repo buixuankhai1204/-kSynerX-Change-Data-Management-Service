@@ -7,4 +7,5 @@ type ProductControllerInterface interface {
 	GetProductById(*gin.Context)
 	UpdateProduct(*gin.Context)
 	DeleteProduct(*gin.Context)
+	MultiFilesUpload(*gin.Context)
 }
