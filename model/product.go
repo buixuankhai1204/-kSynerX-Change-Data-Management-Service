@@ -66,10 +66,6 @@ func (p PostProduct) ToProduct() Product {
 		IsActive:      p.IsActive,
 		Units:         p.Units,
 		Categories:    p.Categories,
-		// Omit CreatedAt and UpdatedAt so GORM automatically sets them on Create.
-		// If you are syncing external timestamps from a 3rd-party API, uncomment below:
-		// CreatedAt: p.CreatedAt,
-		// UpdatedAt: p.UpdatedAt,
 	}
 }
 

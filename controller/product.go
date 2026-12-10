@@ -2,7 +2,7 @@ package controller
 
 import (
 	"kSynerX-Change-Data-Management-Service/model"
-	"kSynerX-Change-Data-Management-Service/repository"
+	repository "kSynerX-Change-Data-Management-Service/repository/product"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

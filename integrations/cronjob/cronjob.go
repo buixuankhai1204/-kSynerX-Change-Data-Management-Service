@@ -6,7 +6,7 @@ import (
 	"io"
 	database "kSynerX-Change-Data-Management-Service/database/sql"
 	"kSynerX-Change-Data-Management-Service/model"
-	"kSynerX-Change-Data-Management-Service/repository"
+	repository "kSynerX-Change-Data-Management-Service/repository/product"
 	"log"
 	"net/http"
 
@@ -46,14 +46,14 @@ func MakeRequest(client *http.Client, url string) ([]model.PostProduct, error) {
 func Cronjob() {
 	client_request := &http.Client{}
 	c := cron.New()
-	c.AddFunc("0 0 * * *", func() { log.Fatal("[Job 1]Every minute job\n") })
+	c.AddFunc("@daily", func() { log.Fatal("Every day job\n") })
 
 	// Start cron with one scheduled job
 	log.Fatal("Start cron")
 	c.Start()
 	url := "https://vietful.com/api/v1/products?PageIndex=0&PageSize=10"
 	products, err := MakeRequest(client_request, url)
-	
+
 	db := database.Configuration()
 	repository := repository.NewProductRepository(db.Statement.DB)
 	products, count, err := repository.BulkCreateProductsIfNotExist(products)
