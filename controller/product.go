@@ -16,22 +16,8 @@ func NewProductController(db *gorm.DB) ProductControllerInterface {
 	return &ProductController{Db: db}
 }
 
-// GetAllProduct implements ProductControllerInterface
-func (m *ProductController) GetAllProduct(c *gin.Context) {
-	DB := m.Db
-	repository := repository.NewProductRepository(DB)
-	get := repository.GetAllProduct()
-	if get != nil {
-		c.JSON(200, gin.H{"status": "success", "data": get, "msg": "get Product successfully"})
-		return
-	} else {
-		c.JSON(200, gin.H{"status": "success", "data": nil, "msg": "Product not found"})
-		return
-	}
-}
-
 // GetOneProduct implements ProductControllerInterface
-func (m *ProductController) GetOneProduct(c *gin.Context) {
+func (m *ProductController) GetProductById(c *gin.Context) {
 	DB := m.Db
 	var uri model.ProductUri
 	if err := c.ShouldBindUri(&uri); err != nil {
@@ -39,8 +25,8 @@ func (m *ProductController) GetOneProduct(c *gin.Context) {
 		return
 	}
 	repository := repository.NewProductRepository(DB)
-	get := repository.GetOneProduct(uri.ID)
-	if (get != model.Product{}) {
+	get, err := repository.GetProductByID(uri.ID)
+	if err != nil {
 		c.JSON(200, gin.H{"status": "success", "data": get, "msg": "get Product successfully"})
 		return
 	} else {
@@ -58,8 +44,8 @@ func (m *ProductController) InsertProduct(c *gin.Context) {
 		return
 	}
 	repository := repository.NewProductRepository(DB)
-	insert := repository.InsertProduct(post)
-	if insert {
+	_, err := repository.CreateProduct(post)
+	if err != nil {
 		c.JSON(200, gin.H{"status": "success", "msg": "insert Product successfully"})
 		return
 	} else {
@@ -82,12 +68,32 @@ func (m *ProductController) UpdateProduct(c *gin.Context) {
 		return
 	}
 	repository := repository.NewProductRepository(DB)
-	update := repository.UpdateProduct(uri.ID, post)
-	if (update != model.Product{}) {
+	update, err := repository.UpdateProduct(uri.ID, post)
+	if err != nil {
 		c.JSON(200, gin.H{"status": "success", "data": update, "msg": "update Product successfully"})
 		return
 	} else {
 		c.JSON(500, gin.H{"status": "failed", "data": nil, "msg": "update Product failed"})
+		return
+	}
+}
+
+// DeleteProduct implements ProductControllerInterface
+func (m *ProductController) DeleteProduct(c *gin.Context) {
+	DB := m.Db
+	var uri model.ProductUri
+
+	if err := c.ShouldBindUri(&uri); err != nil {
+		c.JSON(400, gin.H{"status": "failed", "msg": err})
+		return
+	}
+	repository := repository.NewProductRepository(DB)
+	Delete := repository.DeleteProduct(uri.ID)
+	if Delete != nil {
+		c.JSON(200, gin.H{"status": "success", "data": Delete, "msg": "Delete Product successfully"})
+		return
+	} else {
+		c.JSON(500, gin.H{"status": "failed", "data": nil, "msg": "Delete Product failed"})
 		return
 	}
 }

@@ -72,3 +72,7 @@ func (p PostProduct) ToProduct() Product {
 		// UpdatedAt: p.UpdatedAt,
 	}
 }
+
+type ProductUri struct {
+	ID uint `uri:"id" binding:"required,number"`
+}

@@ -23,8 +23,7 @@ func (a *App) Routes() {
 	r := gin.Default()
 	controller := controller.NewProductController(a.DB)
 	r.POST("/Product", controller.InsertProduct)
-	r.GET("/Product", controller.GetAllProduct)
-	r.GET("/Product/:id", controller.GetOneProduct)
+	r.GET("/Product/:id", controller.GetProductById)
 	r.PUT("/Product/:id", controller.UpdateProduct)
 	a.Router = r
 }

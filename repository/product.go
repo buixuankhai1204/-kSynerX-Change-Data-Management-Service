@@ -17,10 +17,10 @@ func NewProductRepository(db *gorm.DB) ProductRepositoryInterface {
 }
 
 // CreateProduct inserts a new row using PostProduct and returns the created Product.
-func (m *ProductRepository) CreateProduct(ctx context.Context, post model.PostProduct) (model.Product, error) {
+func (m *ProductRepository) CreateProduct(post model.PostProduct) (model.Product, error) {
 	product := post.ToProduct()
 
-	err := m.Db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := m.Db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Clauses(clause.Returning{}).Create(&product).Error; err != nil {
 			return err // triggers rollback
 		}
@@ -31,29 +31,27 @@ func (m *ProductRepository) CreateProduct(ctx context.Context, post model.PostPr
 }
 
 // GetProductByID fetches a single record.
-func (m *ProductRepository) GetProductByID(ctx context.Context, id uint) (model.Product, error) {
+func (m *ProductRepository) GetProductByID(id uint) (model.Product, error) {
 	var product model.Product
-	err := m.Db.WithContext(ctx).First(&product, id).Error
+	err := m.Db.First(&product, id).Error
 	return product, err
 }
 
 // ListProducts fetches all records.
 func (m *ProductRepository) ListProducts(ctx context.Context) ([]model.Product, error) {
 	var products []model.Product
-	err := m.Db.WithContext(ctx).Find(&products).Error
+	err := m.Db.Find(&products).Error
 	return products, err
 }
 
 // UpdateProduct updates an existing row with PostProduct and returns the updated Product.
-func (m *ProductRepository) UpdateProduct(ctx context.Context, id uint, post model.PostProduct) (model.Product, error) {
+func (m *ProductRepository) UpdateProduct(id uint, post model.PostProduct) (model.Product, error) {
 	var product model.Product
 
-	err := m.Db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := m.Db.Transaction(func(tx *gorm.DB) error {
 		res := tx.Model(&product).
 			Clauses(clause.Returning{}).
 			Where("id = ?", id).
-			// Use .Select("*") if UpdateProduct is a full PUT replacement (allows 0, "", false).
-			// Remove .Select("*") if UpdateProduct is a partial PATCH (ignores zero values).
 			Select("*").
 			Updates(post)
 
@@ -71,8 +69,8 @@ func (m *ProductRepository) UpdateProduct(ctx context.Context, id uint, post mod
 }
 
 // DeleteProduct deletes a row by ID inside a transaction.
-func (m *ProductRepository) DeleteProduct(ctx context.Context, id uint) error {
-	return m.Db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+func (m *ProductRepository) DeleteProduct(id uint) error {
+	return m.Db.Transaction(func(tx *gorm.DB) error {
 		res := tx.Where("id = ?", id).Delete(&model.Product{})
 		if res.Error != nil {
 			return res.Error
