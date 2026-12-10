@@ -9,4 +9,5 @@ type ProductRepositoryInterface interface {
 	GetProductByID(uint) (model.Product, error)
 	UpdateProduct(uint, model.PostProduct) (model.Product, error)
 	DeleteProduct(uint) error
+	BulkCreateProductsIfNotExist([]model.PostProduct) ([]model.PostProduct, int64, error)
 }
