@@ -53,6 +53,7 @@ func Cronjob() {
 	c.Start()
 	url := "https://vietful.com/api/v1/products?PageIndex=0&PageSize=10"
 	products, err := MakeRequest(client_request, url)
+	
 	db := database.Configuration()
 	repository := repository.NewProductRepository(db.Statement.DB)
 	products, count, err := repository.BulkCreateProductsIfNotExist(products)
